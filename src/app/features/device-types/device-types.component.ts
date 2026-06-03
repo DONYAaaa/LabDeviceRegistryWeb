@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { DeviceType } from '../../core/models';
+import { DeviceType, DeviceTypePayload } from '../../core/models';
 import { DeviceTypeScope, DeviceTypeService } from '../../core/services/device-type.service';
+import { DeviceTypeFormComponent } from './device-type-form.component';
 
 @Component({
   selector: 'app-device-types',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DeviceTypeFormComponent],
   template: `
     <div class="toolbar">
       <div class="search">
@@ -49,6 +51,13 @@ import { DeviceTypeScope, DeviceTypeService } from '../../core/services/device-t
     <button class="fab btn-outline" (click)="addType()">
       Добавить тип <span class="plus">＋</span>
     </button>
+
+    @if (formOpen()) {
+      <app-device-type-form
+        [initial]="editing()"
+        (save)="onSave($event)"
+        (cancel)="closeForm()" />
+    }
   `,
   styles: [
     `
@@ -116,6 +125,10 @@ export class DeviceTypesComponent {
   protected readonly scope = signal<DeviceTypeScope>('all');
   protected readonly search = signal('');
 
+  // состояние модалки
+  protected readonly formOpen = signal(false);
+  protected readonly editing = signal<DeviceType | null>(null);
+
   constructor() {
     this.load();
   }
@@ -142,9 +155,32 @@ export class DeviceTypesComponent {
     this.router.navigate(['/types', t.id, 'devices']);
   }
 
-  // Заглушки — реализуем в этапе 2 (модалка).
-  addType(): void { alert('Этап 2: модалка «Добавить тип устройства»'); }
-  edit(t: DeviceType): void { alert(`Этап 2: редактирование типа «${t.name}»`); }
+  addType(): void {
+    this.editing.set(null);
+    this.formOpen.set(true);
+  }
+
+  edit(t: DeviceType): void {
+    this.editing.set(t);
+    this.formOpen.set(true);
+  }
+
+  closeForm(): void {
+    this.formOpen.set(false);
+    this.editing.set(null);
+  }
+
+  onSave(payload: DeviceTypePayload): void {
+    const editing = this.editing();
+    const request$ = editing
+      ? this.service.update(editing.id, payload)
+      : this.service.create(payload);
+    request$.subscribe(() => {
+      this.closeForm();
+      this.load();
+    });
+  }
+
   remove(t: DeviceType): void {
     if (confirm(`Удалить тип «${t.name}»?`)) {
       this.service.remove(t.id).subscribe(() => this.load());
