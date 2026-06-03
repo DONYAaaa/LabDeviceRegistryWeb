@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Device, DeviceSummary } from '../models';
-import { mockOk, genId } from './mock.util';
+import { mockOk, mockError, genId } from './mock.util';
 import { MOCK_DEVICES } from './mock-data';
 import { environment } from '../../../environments/environment';
 
@@ -56,6 +56,17 @@ export class DeviceService {
     const created: Device = { ...device, id: genId('d') };
     this.store = [created, ...this.store];
     return mockOk(created);
+  }
+
+  /** Частичное обновление устройства (фото, характеристики, таймлайн и т.д.). */
+  update(id: string, patch: Partial<Device>): Observable<Device> {
+    if (environment.useMocks) {
+      this.store = this.store.map((d) => (d.id === id ? { ...d, ...patch } : d));
+      const updated = this.store.find((d) => d.id === id);
+      return updated ? mockOk(updated) : mockError(404, 'Устройство не найдено') as unknown as Observable<Device>;
+    }
+    // TODO(.NET): this.http.patch<Device>(`${environment.apiUrl}/devices/${id}`, patch)
+    throw new Error('API не подключён');
   }
 }
 
