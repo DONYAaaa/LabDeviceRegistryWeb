@@ -48,7 +48,7 @@ import { DeviceFormComponent } from './device-form.component';
       </div>
     }
 
-    <button class="fab btn-outline" (click)="addDevice()">
+    <button class="btn btn-primary fab" (click)="addDevice()">
       Добавить устройство <span class="plus">＋</span>
     </button>
 
@@ -96,26 +96,26 @@ import { DeviceFormComponent } from './device-form.component';
       }
       .search { display: flex; align-items: center; gap: 8px; background: var(--c-surface); border-radius: var(--r-pill); padding: 8px 16px; color: var(--c-muted); }
       .search-input { border: 0; outline: 0; background: none; font-size: 14px; width: 100%; color: var(--c-text); }
-      .toolbar-title { text-transform: uppercase; letter-spacing: 0.06em; font-size: 14px; }
+      .toolbar-title { text-transform: uppercase; letter-spacing: 0.06em; font-size: 14px; color: var(--c-card-ink); }
       .filter { position: relative; border: 0; background: var(--c-surface); min-width: 40px; height: 40px; border-radius: var(--r-pill); padding: 0 12px; font-size: 16px; display: flex; align-items: center; gap: 6px; }
       .filter .badge { background: var(--c-accent); color: #fff; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 1px 7px; }
 
       .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
       .device-card {
-        background: var(--c-card); border-radius: var(--r-md); padding: 18px; cursor: pointer;
+        background: var(--c-card); color: var(--c-card-ink); border-radius: var(--r-md); padding: 18px; cursor: pointer;
         transition: transform .1s ease, box-shadow .15s ease;
       }
       .device-card:hover { transform: translateY(-2px); box-shadow: var(--sh-2); }
       .dc-title { text-align: center; text-transform: uppercase; font-size: 14px; margin-bottom: 14px; }
       .dc-fields { display: grid; gap: 10px; margin: 0; }
-      .dc-fields dt { text-transform: uppercase; font-size: 11px; font-weight: 600; color: #5b4b49; letter-spacing: 0.02em; }
+      .dc-fields dt { text-transform: uppercase; font-size: 11px; font-weight: 600; color: var(--c-card-ink-soft); letter-spacing: 0.02em; }
       .dc-fields dd { margin: 0 0 4px; font-size: 14px; }
 
       .filter-form { display: flex; flex-direction: column; gap: 16px; }
       .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
       .hint { color: var(--c-muted); padding: 24px 4px; }
-      .fab { position: fixed; right: 28px; bottom: 26px; gap: 12px; padding: 14px 24px; box-shadow: var(--sh-2); z-index: 10; }
+      .fab { position: fixed; right: 28px; bottom: 26px; z-index: 10; }
       .plus { font-size: 18px; }
     `,
   ],

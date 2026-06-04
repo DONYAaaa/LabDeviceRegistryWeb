@@ -48,7 +48,7 @@ import { DeviceTypeFormComponent } from './device-type-form.component';
       </div>
     }
 
-    <button class="fab btn-outline" (click)="addType()">
+    <button class="btn btn-primary fab" (click)="addType()">
       Добавить тип <span class="plus">＋</span>
     </button>
 
@@ -80,19 +80,20 @@ import { DeviceTypeFormComponent } from './device-type-form.component';
         color: var(--c-muted);
       }
       .search-input { border: 0; outline: 0; background: none; font-size: 14px; width: 100%; color: var(--c-text); }
-      .toolbar-title { text-align: center; text-transform: uppercase; letter-spacing: 0.06em; font-size: 14px; }
+      .toolbar-title { text-align: center; text-transform: uppercase; letter-spacing: 0.06em; font-size: 14px; color: var(--c-card-ink); }
       .tabs { display: flex; gap: 8px; justify-self: end; background: var(--c-surface); border-radius: var(--r-pill); padding: 4px; }
       .tabs button {
         border: 0; background: none; padding: 8px 18px; border-radius: var(--r-pill);
         font-weight: 600; font-size: 13px; text-transform: uppercase; color: var(--c-text-soft);
       }
-      .tabs button.active { background: var(--c-accent); color: #fff; }
+      .tabs button.active { background: var(--c-accent); color: #0d1320; }
 
       .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
       .type-card {
         position: relative;
         aspect-ratio: 1 / 1;
         background: var(--c-card);
+        color: var(--c-card-ink);
         border-radius: var(--r-md);
         cursor: pointer;
         display: flex;
@@ -100,18 +101,15 @@ import { DeviceTypeFormComponent } from './device-type-form.component';
       }
       .type-card:hover { transform: translateY(-2px); box-shadow: var(--sh-2); }
       .card-actions { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
-      .card-actions button { border: 0; background: rgba(255,255,255,.5); width: 30px; height: 30px; border-radius: 8px; font-size: 15px; }
-      .card-actions button:hover { background: rgba(255,255,255,.85); }
+      .card-actions button { border: 1px solid var(--c-border); background: var(--c-surface); color: var(--c-text); width: 30px; height: 30px; border-radius: 8px; font-size: 14px; }
+      .card-actions button:hover { background: var(--c-surface-2); }
       .card-body { margin: auto; text-align: center; padding: 16px; }
       .card-name { text-transform: uppercase; font-size: 15px; letter-spacing: 0.02em; }
-      .card-count { display: block; margin-top: 8px; font-size: 13px; color: #5b4b49; }
+      .card-count { display: block; margin-top: 8px; font-size: 13px; color: var(--c-card-ink-soft); }
 
       .hint { color: var(--c-muted); padding: 24px 4px; }
 
-      .fab {
-        position: fixed; right: 28px; bottom: 26px;
-        gap: 12px; padding: 14px 24px; box-shadow: var(--sh-2); z-index: 10;
-      }
+      .fab { position: fixed; right: 28px; bottom: 26px; z-index: 10; }
       .plus { font-size: 18px; }
     `,
   ],

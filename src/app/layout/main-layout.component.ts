@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet, Router } from '@angular/router';
 import { AuthService } from '../core/services/auth.service';
+import { ThemeService } from '../core/services/theme.service';
 
 @Component({
   selector: 'app-main-layout',
@@ -20,21 +21,29 @@ import { AuthService } from '../core/services/auth.service';
 
       <h1 class="title">Установочный учёт</h1>
 
-      <div class="profile">
-        <button class="avatar" (click)="menuOpen.set(!menuOpen())" aria-label="Профиль">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-            <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.4 0-8 2.7-8 6v1h16v-1c0-3.3-3.6-6-8-6Z"/>
-          </svg>
+      <div class="right">
+        <button class="icon-circle theme-btn" (click)="theme.toggle()"
+                [title]="theme.theme() === 'dark' ? 'Светлая тема' : 'Тёмная тема'"
+                aria-label="Сменить тему">
+          {{ theme.theme() === 'dark' ? '☀' : '☾' }}
         </button>
-        @if (menuOpen()) {
-          <div class="menu" (mouseleave)="menuOpen.set(false)">
-            <div class="menu-user">
-              <strong>{{ auth.user()?.displayName }}</strong>
-              <span class="muted">{{ auth.user()?.login }}</span>
+
+        <div class="profile">
+          <button class="icon-circle" (click)="menuOpen.set(!menuOpen())" aria-label="Профиль">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.4 0-8 2.7-8 6v1h16v-1c0-3.3-3.6-6-8-6Z"/>
+            </svg>
+          </button>
+          @if (menuOpen()) {
+            <div class="menu" (mouseleave)="menuOpen.set(false)">
+              <div class="menu-user">
+                <strong>{{ auth.user()?.displayName }}</strong>
+                <span class="muted">{{ auth.user()?.login }}</span>
+              </div>
+              <button class="menu-item" (click)="logout()">Выйти</button>
             </div>
-            <button class="menu-item" (click)="logout()">Выйти</button>
-          </div>
-        }
+          }
+        </div>
       </div>
     </header>
 
@@ -95,18 +104,9 @@ import { AuthService } from '../core/services/auth.service';
         color: var(--c-text);
       }
 
-      .profile { position: relative; justify-self: end; }
-      .avatar {
-        display: grid;
-        place-items: center;
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        border: 1px solid var(--c-border);
-        background: var(--c-surface-2);
-        color: var(--c-text-soft);
-      }
-      .avatar:hover { background: var(--c-border); }
+      .right { justify-self: end; display: flex; align-items: center; gap: 10px; }
+      .theme-btn { font-size: 17px; line-height: 1; }
+      .profile { position: relative; }
 
       .menu {
         position: absolute;
@@ -144,6 +144,7 @@ import { AuthService } from '../core/services/auth.service';
 })
 export class MainLayoutComponent {
   protected readonly auth = inject(AuthService);
+  protected readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
   protected readonly menuOpen = signal(false);
 

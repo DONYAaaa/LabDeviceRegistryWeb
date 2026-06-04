@@ -4,13 +4,14 @@ import { Location } from '@angular/common';
 import { CharacteristicValue, Device, TimelineEvent } from '../../core/models';
 import { DeviceService } from '../../core/services/device.service';
 import { ModalComponent } from '../../shared/modal/modal.component';
+import { ConfirmDialogComponent } from '../../shared/confirm/confirm-dialog.component';
 import { genId } from '../../core/services/mock.util';
 
 @Component({
   selector: 'app-device-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, ModalComponent],
+  imports: [FormsModule, ModalComponent, ConfirmDialogComponent],
   template: `
     @if (loading()) {
       <p class="hint">Загрузка…</p>
@@ -87,6 +88,7 @@ import { genId } from '../../core/services/mock.util';
                   <span>{{ e.status }}</span>
                   @if (e.documentUrl) { <a [href]="e.documentUrl" target="_blank" title="Документ">📄</a> }
                 </div>
+                <button class="ev-del" title="Удалить событие" (click)="askDeleteEvent(e)">🗑</button>
               </div>
               @if (!last) { <div class="connector">↑</div> }
             } @empty {
@@ -140,13 +142,25 @@ import { genId } from '../../core/services/mock.util';
           </div>
         </app-modal>
       }
+
+      <!-- Подтверждение удаления события -->
+      @if (eventToDelete()) {
+        <app-confirm-dialog
+          title="Удалить событие?"
+          [message]="'«' + eventToDelete()!.status + '» от ' + eventToDelete()!.date + ' будет удалено из истории. Действие необратимо.'"
+          confirmText="Удалить"
+          [danger]="true"
+          (confirm)="confirmDeleteEvent()"
+          (cancel)="eventToDelete.set(null)" />
+      }
     }
   `,
   styles: [
     `
       :host { display: block; }
-      .head { display: flex; align-items: center; gap: 14px; background: var(--c-card-soft); border-radius: var(--r-pill); padding: 12px 18px; margin-bottom: 18px; }
+      .head { display: flex; align-items: center; gap: 14px; background: var(--c-card-soft); color: var(--c-card-ink); border-radius: var(--r-pill); padding: 12px 18px; margin-bottom: 18px; }
       .head h2 { text-transform: uppercase; font-size: 15px; letter-spacing: 0.04em; }
+      .head .muted { color: var(--c-card-ink-soft); }
       .back { border: 0; background: var(--c-surface); width: 36px; height: 36px; border-radius: 50%; font-size: 17px; }
       .back:hover { background: var(--c-border); }
 
@@ -155,8 +169,8 @@ import { genId } from '../../core/services/mock.util';
       .gallery { margin-bottom: 16px; }
       .photo {
         position: relative; aspect-ratio: 4 / 3; border-radius: var(--r-md); display: grid; place-items: center;
-        background: linear-gradient(135deg, #d8d2cf, #c2bbb7);
-        color: #fff; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; overflow: hidden;
+        background: linear-gradient(135deg, var(--c-surface-2), var(--c-card));
+        color: var(--c-card-ink); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; overflow: hidden;
       }
       .photo img { width: 100%; height: 100%; object-fit: cover; }
       .nav {
@@ -184,9 +198,12 @@ import { genId } from '../../core/services/mock.util';
       .tl-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; border-bottom: 1px solid var(--c-border); text-transform: uppercase; font-size: 13px; letter-spacing: 0.04em; font-weight: 600; }
       .tl-add { border: 0; background: var(--c-accent-soft); color: var(--c-accent); font-weight: 600; font-size: 12px; padding: 7px 12px; border-radius: var(--r-pill); }
       .timeline { display: flex; flex-direction: column; gap: 6px; padding: 22px 26px; max-height: 64vh; overflow: auto; }
-      .event { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 16px; }
+      .event { display: grid; grid-template-columns: 120px 1fr auto; align-items: center; gap: 16px; }
       .event time { color: var(--c-text-soft); font-size: 13px; }
       .event-status { display: flex; align-items: center; gap: 10px; font-weight: 600; text-transform: uppercase; font-size: 14px; }
+      .ev-del { border: 0; background: none; color: var(--c-muted); width: 30px; height: 30px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .12s ease, background .12s ease, color .12s ease; }
+      .event:hover .ev-del { opacity: 1; }
+      .ev-del:hover { background: rgba(248, 113, 113, .14); color: var(--c-danger); }
       .connector { color: var(--c-muted); text-align: center; padding-left: 136px; }
 
       .icon-btn { border: 1px solid var(--c-border-2); background: var(--c-surface); font-size: 15px; border-radius: 8px; width: 38px; height: 34px; }
@@ -217,6 +234,7 @@ export class DeviceCardComponent implements OnInit {
 
   protected readonly editCharsOpen = signal(false);
   protected readonly addEventOpen = signal(false);
+  protected readonly eventToDelete = signal<TimelineEvent | null>(null);
 
   protected charsDraft: CharacteristicValue[] = [];
   protected eventDraft: { date: string; status: string; documentUrl: string } = {
@@ -296,6 +314,16 @@ export class DeviceCardComponent implements OnInit {
     // новые события сверху + дата обновления состояния = дата события
     const timeline = [event, ...this.device()!.timeline];
     this.persist({ timeline, stateUpdatedDate: event.date }, () => this.addEventOpen.set(false));
+  }
+
+  askDeleteEvent(e: TimelineEvent): void {
+    this.eventToDelete.set(e);
+  }
+  confirmDeleteEvent(): void {
+    const target = this.eventToDelete();
+    if (!target) return;
+    const timeline = this.device()!.timeline.filter((x) => x.id !== target.id);
+    this.persist({ timeline }, () => this.eventToDelete.set(null));
   }
 
   /** Сохранить патч в мок-сервис и обновить локальное состояние. */
